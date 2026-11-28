@@ -87,40 +87,17 @@
   };
 
   const root = document.getElementById("root");
-  const dialog = document.getElementById("project-gallery");
-  const title = document.getElementById("project-gallery-title");
-  const source = dialog.querySelector(".project-gallery__source");
-  const images = dialog.querySelector(".project-gallery__images");
-  const reader = dialog.querySelector(".project-gallery__reader");
-  const previous = document.getElementById("artbook-previous");
-  const next = document.getElementById("artbook-next");
-  const pagePicker = document.getElementById("artbook-page");
+  const template = document.getElementById("portfolio-project-media");
+  const sections = Array.from(template.content.cloneNode(true).children);
+  const [book] = sections;
+  const pageArea = book.querySelector(".project-gallery__page");
+  const previous = book.querySelector("#artbook-previous");
+  const next = book.querySelector("#artbook-next");
+  const pagePicker = book.querySelector("#artbook-page");
   const pageCount = 84;
-  const bookFolder = "_artbooks/semesta-buku/";
-  let trigger;
 
   for (let page = 1; page <= pageCount; page++) {
     pagePicker.add(new Option(`Page ${page} / ${pageCount}`, page));
-  }
-
-  function openProject(link, project) {
-    trigger = link;
-    title.textContent = project.title;
-    source.hidden = false;
-    source.href = link.href;
-    reader.hidden = true;
-    dialog.classList.remove("project-gallery--book");
-    const pages = project.images.map((filename, index) => {
-      const image = new Image(1400, project.imageHeight);
-      image.alt = `${project.title}, image ${index + 1} of ${project.images.length}`;
-      image.loading = index === 0 ? "eager" : "lazy";
-      image.decoding = "async";
-      image.src = imageBase + filename;
-      return image;
-    });
-    images.replaceChildren(...pages);
-    dialog.showModal();
-    images.scrollTop = 0;
   }
 
   function showBookPage(page) {
@@ -133,71 +110,56 @@
     image.alt = `Gramedia Semesta Buku artbook, page ${page} of ${pageCount}`;
     image.decoding = "async";
     image.addEventListener("load", () => image.classList.add("artbook-page-ready"), { once: true });
-    image.src = `${bookFolder}${String(page).padStart(2, "0")}.webp`;
-    images.replaceChildren(image);
-    images.scrollTop = 0;
+    image.src = `_artbooks/semesta-buku/${String(page).padStart(2, "0")}.webp`;
+    pageArea.replaceChildren(image);
   }
-
-  function openArtbook(link) {
-    trigger = link;
-    title.textContent = "Gramedia Semesta Buku";
-    source.hidden = true;
-    reader.hidden = false;
-    dialog.classList.add("project-gallery--book");
-    showBookPage(1);
-    dialog.showModal();
-  }
-
-  function enableArtbookButton() {
-    // The Canva export renders the Semesta Buku button as separate shape and text layers.
-    const shape = document.getElementById("LBRyvXcFlvxzG4yb");
-    if (!shape || shape.querySelector(".artbook-trigger")) return;
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "artbook-trigger";
-    button.setAttribute("aria-label", "Read the Gramedia Semesta Buku artbook");
-    button.setAttribute("aria-haspopup", "dialog");
-    button.setAttribute("aria-controls", dialog.id);
-    button.addEventListener("click", () => openArtbook(button));
-    shape.append(button);
-  }
-
-  new MutationObserver(enableArtbookButton).observe(root, { childList: true, subtree: true });
-  enableArtbookButton();
 
   previous.addEventListener("click", () => showBookPage(Number(pagePicker.value) - 1));
   next.addEventListener("click", () => showBookPage(Number(pagePicker.value) + 1));
   pagePicker.addEventListener("change", () => showBookPage(Number(pagePicker.value)));
-  dialog.addEventListener("keydown", (event) => {
-    if (reader.hidden || event.target === pagePicker || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      showBookPage(Number(pagePicker.value) + (event.key === "ArrowLeft" ? -1 : 1));
-    }
-  });
-
-  // The portfolio renderer inserts the original project links as their sections come into view.
-  root.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button !== 0 ||
-        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        !(event.target instanceof Element)) return;
-
-    const link = event.target.closest("a[href]");
-    if (!link?.closest("section")) return;
-    const isBehance = link.origin === "https://www.behance.net" && link.pathname.startsWith("/gallery/");
-    const projectId = isBehance ? link.pathname.split("/")[2] : null;
-    if (!Object.hasOwn(projects, projectId)) return;
+  book.addEventListener("keydown", (event) => {
+    if (event.target === pagePicker || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
     event.preventDefault();
-    event.stopPropagation();
-    openProject(link, projects[projectId]);
-  }, true);
-
-  dialog.addEventListener("close", () => {
-    if (dialog.open) return;
-    images.replaceChildren();
-    trigger?.focus({ preventScroll: true });
-    trigger = undefined;
+    showBookPage(Number(pagePicker.value) + (event.key === "ArrowLeft" ? -1 : 1));
   });
+
+  function loadGallery(section) {
+    const project = projects[section.dataset.behance];
+    const images = project.images.map((filename, index) => {
+      const image = new Image(1400, project.imageHeight);
+      image.alt = `${project.title}, image ${index + 1} of ${project.images.length}`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = imageBase + filename;
+      return image;
+    });
+    section.querySelector(".project-gallery__images").replaceChildren(...images);
+  }
+
+  const visibleSections = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      visibleSections.unobserve(target);
+      if (target === book) {
+        if (!pageArea.firstElementChild) showBookPage(Number(pagePicker.value));
+      } else {
+        loadGallery(target);
+      }
+    }
+  }, { rootMargin: "240px" });
+
+  function mountSections() {
+    for (const section of sections) {
+      const summary = document.getElementById(section.dataset.after);
+      if (!summary || summary.nextElementSibling === section) continue;
+      summary.after(section);
+      visibleSections.observe(section);
+    }
+  }
+
+  // The Canva renderer creates and updates the summaries after this script loads.
+  new MutationObserver(mountSections).observe(root, { childList: true, subtree: true });
+  mountSections();
 })();

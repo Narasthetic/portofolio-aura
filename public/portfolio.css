@@ -102,135 +102,96 @@
 /* The authored navigation takes the original header's slot. */
 #root ._4KoDHA > div:has(.feq0Iw) { display: none; }
 
-.artbook-trigger {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  pointer-events: auto;
-  cursor: pointer;
-}
+/* The artbook is visible below this summary, so hide its inactive Canva button. */
+#PBRVRqNY06DwNFNm :is(#LBRyvXcFlvxzG4yb, #LBMx49RvTxJ0b7Pb) { visibility: hidden; }
 
-.artbook-trigger:focus-visible {
-  outline: 2px solid #3c2bea;
-  outline-offset: 2px;
-}
+/* Keep the outside DataByte cards aligned with the fixed-width artwork canvas. */
+@media (min-width: 1366px) {
+  #PBvWQ7qmsx4cBwDy :is(#LBDTfprRTTGcckVZ, #LB1g2t2rFr0NlTrh) {
+    transform: none !important;
+  }
 
-#LBMx49RvTxJ0b7Pb,
-#LBMx49RvTxJ0b7Pb * { pointer-events: none; }
+  #PBvWQ7qmsx4cBwDy #LBDTfprRTTGcckVZ {
+    left: max(5.6222548%, calc(50% - 606.2px));
+  }
+
+  #PBvWQ7qmsx4cBwDy #LB1g2t2rFr0NlTrh {
+    left: min(79.7114339%, calc(50% + 405.8582px));
+  }
+}
 
 .project-gallery {
   box-sizing: border-box;
-  position: fixed;
-  inset: 0;
-  width: min(960px, calc(100% - 32px));
-  height: min(832px, calc(100% - 32px));
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  margin: auto;
-  border: 1px solid #c8cbe0;
-  border-radius: 12px;
-  overflow: hidden;
+  width: 100%;
+  padding: clamp(24px, 5.6vw, 74px) clamp(16px, 5.6vw, 76px);
   color: #090441;
   background: #f5f5f5;
   font: 16px/1.4 "Portfolio Arimo", Arial, sans-serif;
 }
 
-.project-gallery[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-
-.project-gallery::backdrop { background: rgb(9 4 65 / 45%); }
+.project-gallery__inner { max-width: 1212px; margin-inline: auto; }
 
 .project-gallery__header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 20px;
-  border-bottom: 1px solid #c8cbe0;
-  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
-.project-gallery__title {
+.project-gallery h2 {
   margin: 0;
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 700;
   color: #3c2bea;
+  font-size: clamp(20px, 2.2vw, 29px);
+  line-height: 1.2;
 }
 
 .project-gallery__source {
   color: #090441;
   font-weight: 700;
-  text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.project-gallery__close {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid #c8cbe0;
-  border-radius: 50%;
-  background: #fff;
-  color: #090441;
-  font: 24px/1 "Portfolio Arimo", Arial, sans-serif;
-  cursor: pointer;
-}
-
-.project-gallery__source:focus-visible,
-.project-gallery__close:focus-visible,
-.project-gallery__reader :focus-visible {
-  outline: 2px solid #3c2bea;
-  outline-offset: 2px;
-}
-
 .project-gallery__images {
+  box-sizing: border-box;
   display: grid;
   align-content: start;
   gap: 12px;
-  min-height: 0;
+  height: min(70svh, 730px);
+  margin-top: 16px;
   padding: 12px;
   overflow: auto;
-  overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  background: #eeeef6;
+  border: 1px solid #c8cbe0;
 }
 
-.project-gallery__images:focus-visible {
-  outline: 2px solid #3c2bea;
-  outline-offset: -2px;
-}
-
-.project-gallery__images img {
+.project-gallery__images img,
+.project-gallery__page img {
   display: block;
   width: 100%;
-  max-width: 100%;
   height: auto;
+  margin-inline: auto;
   background: #fff;
 }
 
-.project-gallery--book .project-gallery__images img {
-  max-width: 624px;
+.project-gallery__images img { max-width: 960px; }
+
+.project-gallery__page {
+  width: min(100%, 520px);
   margin-inline: auto;
+  aspect-ratio: 1297 / 1680;
 }
 
-.project-gallery__reader:not([hidden]) {
+.project-gallery__reader {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  padding: 10px;
-  border-top: 1px solid #c8cbe0;
-  background: #fff;
+  margin-block: 16px 12px;
 }
 
-.project-gallery__reader button,
-.project-gallery__reader select {
+.project-gallery__reader :is(button, select) {
   min-height: 44px;
   padding: 6px 10px;
   border: 1px solid #c8cbe0;
@@ -243,6 +204,15 @@
 .project-gallery__reader button:not(:disabled) { cursor: pointer; }
 .project-gallery__reader button:disabled { opacity: 0.5; }
 
+.project-gallery :focus-visible {
+  outline: 2px solid #3c2bea;
+  outline-offset: 2px;
+}
+
+@media (width <= 460px) {
+  .project-gallery__images { gap: 8px; padding: 6px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .artbook-page-ready { animation: artbook-turn 180ms ease-out; }
 
@@ -250,21 +220,4 @@
     from { opacity: 0.65; transform: perspective(900px) rotateY(-6deg); }
     to { opacity: 1; transform: perspective(900px) rotateY(0); }
   }
-}
-
-@media (width <= 460px) {
-  .project-gallery {
-    width: calc(100% - 16px);
-    height: calc(100% - 16px);
-  }
-
-  .project-gallery__header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 12px;
-    padding: 10px 12px;
-  }
-
-  .project-gallery__source { grid-area: 2 / 1; }
-  .project-gallery__dismiss { grid-area: 1 / 2 / 3; }
-  .project-gallery__images { gap: 8px; padding: 6px; }
 }
